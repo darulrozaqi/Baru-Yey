@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SCN-001",
+    "title": "Straight & Level Flight",
+    "description": "Latihan mempertahankan ketinggian dan kecepatan pesawat dalam kondisi terbang datar dan lurus. Gaya angkat (Lift) harus sama dengan berat (Weight).",
+    "target_parameters": {
+      "altitude_ft": 5000,
+      "airspeed_kt": 120,
+      "angle_of_attack_deg": 3.0,
+      "control_input": "neutral"
+    },
+    "success_criteria": "Lift Ratio berada di angka 1.00 (Stabil)."
+  },
+  {
+    "id": "SCN-002",
+    "title": "Climb (Menanjak)",
+    "description": "Latihan menambah ketinggian dengan aman tanpa kehilangan kecepatan drastis atau memasuki fase stall.",
+    "target_parameters": {
+      "altitude_ft": 8000,
+      "airspeed_kt": 105,
+      "angle_of_attack_deg": 7.5,
+      "control_input": "elevator"
+    },
+    "success_criteria": "Lift Ratio berada di atas 1.05 (Climb) dan tidak memicu STALL WARNING."
+  },
+  {
+    "id": "SCN-003",
+    "title": "Coordinated Turn (Berbelok)",
+    "description": "Latihan membelokkan pesawat menggunakan aileron untuk memiringkan sayap (bank angle) sambil mempertahankan ketinggian.",
+    "target_parameters": {
+      "altitude_ft": 4000,
+      "airspeed_kt": 115,
+      "angle_of_attack_deg": 4.0,
+      "control_input": "aileron"
+    },
+    "success_criteria": "Roll tercatat 15° Kanan/Kiri tanpa kehilangan ketinggian secara drastis (SINK RATE)."
+  }
+]

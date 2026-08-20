@@ -1,0 +1,44 @@
+[
+  {
+    "altitude_ft": 0,
+    "altitude_m": 0,
+    "temperature_c": 15.0,
+    "pressure_hpa": 1013.25,
+    "density_kgm3": 1.225
+  },
+  {
+    "altitude_ft": 2000,
+    "altitude_m": 609.6,
+    "temperature_c": 11.0,
+    "pressure_hpa": 942.13,
+    "density_kgm3": 1.156
+  },
+  {
+    "altitude_ft": 4000,
+    "altitude_m": 1219.2,
+    "temperature_c": 7.1,
+    "pressure_hpa": 875.10,
+    "density_kgm3": 1.090
+  },
+  {
+    "altitude_ft": 6000,
+    "altitude_m": 1828.8,
+    "temperature_c": 3.1,
+    "pressure_hpa": 811.99,
+    "density_kgm3": 1.024
+  },
+  {
+    "altitude_ft": 8000,
+    "altitude_m": 2438.4,
+    "temperature_c": -0.8,
+    "pressure_hpa": 752.62,
+    "density_kgm3": 0.963
+  },
+  {
+    "altitude_ft": 10000,
+    "altitude_m": 3048.0,
+    "temperature_c": -4.8,
+    "pressure_hpa": 696.81,
+    "density_kgm3": 0.905
+  }
+]

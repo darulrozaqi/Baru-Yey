@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroFlight Lab - Theory of Flight</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-light">
+
+  <!-- Popup Tutorial Selamat Datang -->
+  <div id="welcomeOverlay" class="welcome-overlay">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <span class="welcome-badge">✈️ AeroFlight Lab</span>
+        <h3>Selamat Datang, Cadet!</h3>
+        <p class="welcome-sub">Simulasi Interaktif Teori Penerbangan &mdash; TPU 7</p>
+      </div>
+      <div class="welcome-body">
+        <p class="welcome-lead">Sebelum mulai, ikuti panduan singkat berikut ini:</p>
+        <ul class="welcome-steps">
+          <li>
+            <span class="welcome-step-num">1</span>
+            <div><strong>Atur Parameter.</strong> Geser slider Airspeed, Angle of Attack (AoA), dan Altitude di panel tengah untuk melihat perubahan gaya secara real-time.</div>
+          </li>
+          <li>
+            <span class="welcome-step-num">2</span>
+            <div><strong>Tarik Pesawat.</strong> Klik &amp; seret pesawat langsung di kanvas simulasi untuk mengatur AoA secara interaktif.</div>
+          </li>
+          <li>
+            <span class="welcome-step-num">3</span>
+            <div><strong>Coba Preset Cepat.</strong> Gunakan tombol Takeoff, Cruise, Landing, atau Uji Stall untuk melihat skenario terbang secara instan.</div>
+          </li>
+          <li>
+            <span class="welcome-step-num">4</span>
+            <div><strong>Baca Hasil & Analisis.</strong> Pantau Gaya Lift, Drag, Massa Jenis, dan Kurva CL vs AoA pada sidebar kanan.</div>
+          </li>
+          <li>
+            <span class="welcome-step-num">5</span>
+            <div><strong>Ikuti Alur Belajar.</strong> Gunakan Peta Progres (sidebar kiri) &amp; tombol navigasi untuk menyelesaikan 5 langkah, lalu simpan Laporan Digital di akhir.</div>
+          </li>
+        </ul>
+      </div>
+      <div class="welcome-footer">
+        <button id="btnStartSimulation" type="button" class="btn-start-sim">✅ Mengerti, Mulai Simulasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar / Header -->
+  <nav class="navbar navbar-dark bg-dark px-3 shadow-sm">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+        <span class="badge bg-success fs-6">AF</span>
+        <small class="text-secondary fw-normal">TEKNIK PESAWAT UDARA • TMR TPU 7</small>
+        <span class="ms-2 fw-bold">AeroFlight Lab: Gaya, Atmosfer, dan Kendali</span>
+      </span>
+
+      <!-- Tombol Panduan Tutorial & Status -->
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-info btn-sm text-nowrap" onclick="startInteractiveTour()">
+          ❓ Panduan Tutorial
+        </button>
+        <span class="badge bg-success rounded-pill px-3 py-2">● SPA Offline Ready</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container-fluid py-3">
+    <div class="row g-3">
+      
+      <!-- SIDEBAR KIRI: Peta Progres -->
+      <div class="col-lg-2">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3">
+            <h6 class="text-uppercase text-muted fw-bold fs-7 mb-1">ALUR PEMBELAJARAN</h6>
+            <h5 class="fw-bold mb-3">Peta Progres</h5>
+
+            <div class="list-group list-group-flush gap-2">
+              <div class="list-group-item border rounded bg-light p-2 progress-item active">
+                <span class="badge bg-teal text-dark me-1">01</span>
+                <strong>Gaya & Sikap</strong>
+                <div class="text-muted small">4 Gaya utama penerbangan</div>
+              </div>
+              <div class="list-group-item border rounded p-2 progress-item">
+                <span class="badge bg-secondary me-1">02</span>
+                <strong>Bernoulli & Aliran</strong>
+                <div class="text-muted small">Kecepatan, Tekanan & AoA</div>
+              </div>
+              <div class="list-group-item border rounded p-2 progress-item">
+                <span class="badge bg-secondary me-1">03</span>
+                <strong>Atmosfer Standar</strong>
+                <div class="text-muted small">ISA (Temp, Press, Density)</div>
+              </div>
+              <div class="list-group-item border rounded p-2 progress-item">
+                <span class="badge bg-secondary me-1">04</span>
+                <strong>Control Surfaces</strong>
+                <div class="text-muted small">Aileron, Elevator, Rudder, Flap</div>
+              </div>
+              <div class="list-group-item border rounded p-2 progress-item">
+                <span class="badge bg-secondary me-1">05</span>
+                <strong>Bandingkan & Laporan</strong>
+                <div class="text-muted small">Analisis & Evaluasi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AREA UTAMA: Canvas Simulasi & Parameter Interaktif -->
+      <div class="col-lg-7">
+        
+        <!-- Canvas Container & Overlays -->
+        <div class="card border-0 shadow-sm overflow-hidden mb-3">
+          <div class="position-relative">
+            <!-- Overlay HUD Kiri Atas -->
+            <div class="position-absolute top-0 start-0 m-3 p-2 bg-dark bg-opacity-75 text-white rounded small z-2">
+              <div>LIFT / WEIGHT RATIO</div>
+              <strong id="liftRatioVal" class="text-info fs-6">0.02 (Descent)</strong>
+            </div>
+
+            <!-- Overlay HUD Tengah Atas -->
+            <div class="position-absolute top-0 start-50 translate-middle-x mt-3 p-2 bg-dark bg-opacity-75 text-white rounded small text-center z-2">
+              <div>AIRSPEED / AOA</div>
+              <strong id="airspeedAoaVal" class="text-light fs-6">14 kt / 6°</strong>
+            </div>
+
+            <!-- Overlay HUD Kanan Atas -->
+            <div class="position-absolute top-0 end-0 m-3 p-2 bg-dark bg-opacity-75 text-white rounded small text-end z-2">
+              <div>SIKAP SUMBU</div>
+              <strong id="attitudeVal" class="text-light fs-6">Roll: 0° | Pitch: 6° | Yaw: 0°</strong>
+            </div>
+
+            <!-- Canvas Simulasi -->
+            <canvas id="simulationCanvas" width="900" height="420" class="w-100 d-block" style="background-color: #1e293b;"></canvas>
+
+            <!-- Hint Interaksi Tarik Pesawat -->
+            <div class="position-absolute bottom-0 start-50 translate-middle-x mb-2 px-2 py-1 bg-dark bg-opacity-50 text-white rounded-pill z-2" style="font-size:0.65rem;">
+              🖱️ Klik & tarik pesawat naik/turun untuk atur AoA
+            </div>
+          </div>
+
+          <!-- Parameter Kontrol Interaktif -->
+          <div class="card-body bg-white p-3 border-top">
+            <h6 class="text-uppercase text-muted fw-bold fs-7 mb-1">PARAMETER SIMULASI</h6>
+            <h5 class="fw-bold mb-3">Pengaturan Variabel Interaktif</h5>
+
+            <!-- Pemilih Sudut Kamera -->
+            <div class="mb-2 d-flex gap-2 flex-wrap align-items-center">
+              <span class="small fw-bold text-muted me-1">Sudut Kamera:</span>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn active" data-view="kanan">↪️ Kanan</button>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn" data-view="kiri">↩️ Kiri</button>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn" data-view="depan">🛩️ Depan</button>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn" data-view="belakang">🔥 Belakang</button>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn" data-view="atas">⬆️ Atas</button>
+              <button type="button" class="btn btn-outline-primary btn-sm cam-btn" data-view="bawah">⬇️ Bawah</button>
+            </div>
+
+            <!-- Preset Skenario Terbang Gradien Interaktif -->
+            <div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+              <span class="small fw-bold text-muted me-1">Preset Cepat:</span>
+              <button type="button" id="btnTakeoff" class="btn btn-preset btn-takeoff btn-sm">🛫 Takeoff</button>
+              <button type="button" id="btnCruise" class="btn btn-preset btn-cruise btn-sm">✈️ Cruise</button>
+              <button type="button" id="btnLanding" class="btn btn-preset btn-landing btn-sm">🛬 Landing</button>
+              <button type="button" id="btnStall" class="btn btn-preset btn-stall btn-sm">⚠️ Uji Stall</button>
+            </div>
+
+            <div class="row g-3">
+              <!-- Airspeed Control -->
+              <div class="col-md-6">
+                <label for="speedControl" class="form-label small fw-bold mb-1">
+                  Airspeed (Kecepatan Udara)
+                </label>
+                <input type="range" class="form-range" id="speedControl" min="0" max="250" value="14" step="1">
+              </div>
+
+              <!-- Angle of Attack Control -->
+              <div class="col-md-6">
+                <label for="aoaControl" class="form-label small fw-bold mb-1">
+                  Angle of Attack / AoA (Sudut Serang)
+                </label>
+                <input type="range" class="form-range" id="aoaControl" min="-15" max="20" value="6" step="1">
+              </div>
+
+              <!-- Altitude Control -->
+              <div class="col-md-6">
+                <label for="altitudeControl" class="form-label small fw-bold mb-1">
+                  Altitude / Atmosfer ISA (ft)
+                </label>
+                <input type="range" class="form-range" id="altitudeControl" min="0" max="10000" value="1000" step="100">
+              </div>
+
+              <!-- Control Surface Select -->
+              <div class="col-md-6">
+                <label for="controlSurfaceSelect" class="form-label small fw-bold mb-1">
+                  Defleksi Kendali Utama
+                </label>
+                <select id="controlSurfaceSelect" class="form-select form-select-sm">
+                  <option value="none" selected>Netral</option>
+                  <option value="elevator">Elevator (Pitch)</option>
+                  <option value="aileron">Aileron (Roll)</option>
+                  <option value="rudder">Rudder (Yaw)</option>
+                  <option value="flap">Flap (Ekstra Lift)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tombol Navigasi Bawah Modern -->
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-nav-prev btn-sm px-3 rounded-2">⬅️ Sebelumnya</button>
+              <button type="button" class="btn btn-action-next btn-sm px-3 rounded-2">Langkah Berikutnya ➡️</button>
+              <button type="button" class="btn btn-action-reset btn-sm px-3 rounded-2" onclick="location.reload()">🔄 Reset Simulasi</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR KANAN: Hasil & Umpan Balik -->
+      <div class="col-lg-3">
+        <div class="card border-0 shadow-sm mb-3">
+          <div class="card-body p-3">
+            <h6 class="text-uppercase text-muted fw-bold fs-7 mb-1">HASIL & UMPAN BALIK</h6>
+            <h5 class="fw-bold mb-3">Analisis Aerodinamika</h5>
+
+            <!-- Grid Metrik Status -->
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="p-2 border rounded bg-light metric-card">
+                  <div class="text-muted extra-small">Gaya Lift</div>
+                  <strong id="metricLift" class="fs-6">0.2 kN</strong>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2 border rounded bg-light metric-card">
+                  <div class="text-muted extra-small">Gaya Drag</div>
+                  <strong id="metricDrag" class="fs-6">0.1 kN</strong>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2 border rounded bg-light metric-card">
+                  <div class="text-muted extra-small">Massa Jenis (ρ)</div>
+                  <strong id="metricDensity" class="fs-6">1.225 kg/m³</strong>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2 border rounded bg-light metric-card status-ok">
+                  <div class="text-muted extra-small">Kestabilan</div>
+                  <strong id="metricStatus" class="fs-6">Terkendali</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grafik CL vs AoA (Kurva Stall) -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 small">📈 Kurva CL vs AoA</h6>
+                <span class="text-muted extra-small">Zona merah = stall</span>
+              </div>
+              <canvas id="clCurveCanvas" width="280" height="140" class="w-100 border rounded" style="background:#fdfcfb;"></canvas>
+            </div>
+
+            <!-- Catatan Edukasi & Log -->
+            <div class="p-3 bg-dark text-white rounded mb-3 small">
+              <h6 class="fw-bold text-info mb-2">Catatan Edukasi & Log</h6>
+              <ul class="ps-3 mb-0 text-white-50 extra-small">
+                <li>Navigasi pindah ke Langkah 01.</li>
+                <li>Mata pelajaran: Theory of Flight (Fase F).</li>
+                <li>Sistem berada pada kondisi Standar ISA Laut.</li>
+                <li>Atur variabel untuk mengamati perubahan gaya & sikap.</li>
+              </ul>
+            </div>
+
+            <!-- Tombol Laporan Digital Modern -->
+            <button id="btnExportReport" class="btn btn-action-save w-100 fw-bold">💾 Simpan Laporan Digital</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript Bundle Bootstrap & Script Simulasi -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="assets/js/simulation.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <!-- Skrip Popup Tutorial Selamat Datang & Panggil Tour Otomatis -->
+  <script>
+    (function () {
+      document.body.classList.add('welcome-lock');
+      var overlay = document.getElementById('welcomeOverlay');
+      var btnStart = document.getElementById('btnStartSimulation');
+
+      function closeWelcome() {
+        overlay.classList.add('welcome-hide');
+        document.body.classList.remove('welcome-lock');
+        setTimeout(function () {
+          overlay.remove();
+        }, 300);
+
+        // OTOMATIS JALANKAN TUTORIAL STEP-BY-STEP SETELAH POP-UP DITUTUP
+        setTimeout(function() {
+          if (typeof startInteractiveTour === 'function') {
+            startInteractiveTour();
+          } else {
+            console.warn("Fungsi startInteractiveTour belum terbaca di JS utama!");
+          }
+        }, 400);
+      }
+
+      if (btnStart) {
+        btnStart.addEventListener('click', closeWelcome);
+      }
+    })();
+  </script>
+</body>
+</html>
